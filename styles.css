@@ -290,3 +290,83 @@ figcaption { color: var(--quiet); padding-top: 9px; font-size: .82rem; }
   *, *::before, *::after { animation-duration: .01ms; transition-duration: .01ms; }
   .reveal-pending { opacity: 1; transform: none; }
 }
+
+/* 首页沿用黑橙封面的色板，案例原稿保留各自颜色。 */
+.home-longform {
+  --bg: #100f0e;
+  --ink: #f4f1ee;
+  --muted: #c8c0ba;
+  --quiet: #9c918a;
+  --accent: #ff520d;
+  --index: #332722;
+  --nav-background: rgb(16 15 14 / 76%);
+  --home-rule: rgb(255 238 226 / 12%);
+}
+.home-longform .cover-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: max(660px, calc(100svh - var(--nav-height)));
+  align-content: end;
+  padding-block: clamp(110px, 19vw, 290px) clamp(48px, 7vw, 120px);
+}
+.home-longform .cover-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--nav-height)) calc(-1 * var(--edge)) 0;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 15% 34% at 81% 9%, rgb(239 219 184 / 39%), transparent 95%),
+    radial-gradient(ellipse 16% 31% at 94% 0%, rgb(174 105 76 / 34%), transparent 96%),
+    radial-gradient(ellipse 23% 37% at 87% 11%, rgb(163 31 15 / 52%), transparent 98%),
+    radial-gradient(ellipse 12% 30% at 98% 33%, rgb(198 50 20 / 40%), transparent 100%),
+    radial-gradient(ellipse 20% 27% at 80% 36%, rgb(94 20 10 / 32%), transparent 95%);
+}
+.home-longform .cover-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--nav-height)) calc(-1 * var(--edge)) 0;
+  content: "";
+  pointer-events: none;
+  background: url("noise.svg");
+  opacity: .12;
+  mix-blend-mode: soft-light;
+  mask-image: linear-gradient(#000 75%, transparent);
+}
+.home-longform .cover-type h1,
+.home-longform .cover-type > p {
+  color: var(--accent);
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+.home-longform .cover-type h1 { font-size: clamp(3rem, 8.8vw, 10rem); }
+.home-longform .cover-type > p { font-size: clamp(2rem, 6.4vw, 7.2rem); }
+.home-longform .hero-intent { align-self: start; padding-top: .55rem; }
+.home-longform .hero-bottom { align-items: center; }
+.home-longform .scroll-cue { text-decoration: none; }
+.home-longform .scroll-cue::after { color: var(--accent); }
+.home-longform .about-teaser {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--grid-gutter);
+  border-top: 1px solid var(--home-rule);
+}
+.home-longform .home-section-label { grid-column: span 4; font-size: .9rem; letter-spacing: .08em; }
+.home-longform .about-teaser .home-profile { display: block; grid-column: span 8; }
+.home-profile h2 { margin-top: 0; color: var(--accent); }
+.home-profile h2 span { color: var(--quiet); font: .42em var(--mono); vertical-align: middle; }
+.home-profile .home-role { margin-bottom: 16px; color: var(--ink); }
+.home-profile > p { max-width: 42rem; }
+.home-profile .pill-link { margin-top: 22px; }
+.home-longform .selected { border-top: 1px solid var(--home-rule); }
+.home-longform .project-info h3 { color: var(--accent); }
+
+@media (max-width: 767px) {
+  .home-longform .cover-hero { min-height: calc(88svh - var(--nav-height)); padding-block: clamp(115px, 30vw, 180px) 48px; }
+  .home-longform .cover-type h1 { font-size: clamp(2.4rem, 12.1vw, 5.3rem); }
+  .home-longform .cover-type > p { font-size: clamp(1.9rem, 9vw, 4.2rem); }
+  .home-longform .hero-bottom { row-gap: 18px; }
+  .home-longform .about-teaser { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .home-longform .home-section-label,
+  .home-longform .about-teaser .home-profile { grid-column: 1; }
+}
