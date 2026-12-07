@@ -370,3 +370,40 @@ figcaption { color: var(--quiet); padding-top: 9px; font-size: .82rem; }
   .home-longform .home-section-label,
   .home-longform .about-teaser .home-profile { grid-column: 1; }
 }
+
+/* 首页逐件展示作品，每个案例共享同一条 12 列对齐线。 */
+.home-longform {
+  --home-case-gap: clamp(136px, 14vw, 220px);
+  --home-case-gap-mobile: clamp(88px, 18vw, 132px);
+}
+.home-longform .selected .project-grid { row-gap: var(--home-case-gap); }
+.home-longform .selected .project-card {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  column-gap: var(--grid-gutter);
+  row-gap: 24px;
+  margin-top: 0;
+}
+.home-longform .selected .project-cover { grid-column: 1 / span 9; }
+.home-longform .selected .project-info { grid-column: 10 / -1; margin: 0; }
+.home-longform .selected .project-card:nth-child(even) .project-cover {
+  grid-column: 5 / -1;
+  grid-row: 1;
+}
+.home-longform .selected .project-card:nth-child(even) .project-info {
+  grid-column: 1 / span 4;
+  grid-row: 1;
+}
+.home-longform .selected .project-info p { max-width: 24em; }
+
+@media (max-width: 767px) {
+  .header-inner .project-nav { gap: 0; justify-content: space-between; }
+  .home-longform .selected .project-grid { row-gap: var(--home-case-gap-mobile); }
+  .home-longform .selected .project-card { grid-template-columns: minmax(0, 1fr); }
+  .home-longform .selected .project-card .project-cover,
+  .home-longform .selected .project-card:nth-child(even) .project-cover { grid-column: 1; grid-row: 1; }
+  .home-longform .selected .project-card .project-info,
+  .home-longform .selected .project-card:nth-child(even) .project-info { grid-column: 1; grid-row: 2; }
+}
