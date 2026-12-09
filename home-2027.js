@@ -1,4 +1,35 @@
 'use strict';
+
+// Measure the fixed layout box so the animated image never feeds back into progress.
+const showcase = document.querySelector('.hp-caoe-showcase');
+if (showcase) {
+ const image = showcase.querySelector('img');
+ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+ let frame = 0;
+ function updateShowcase() {
+  frame = 0;
+  if (reducedMotion.matches) {
+   image.style.setProperty('--scroll-scale', '1');
+   return;
+  }
+  const bounds = showcase.getBoundingClientRect();
+  const viewportCenter = innerHeight / 2;
+  const distance = Math.abs(bounds.top + bounds.height / 2 - viewportCenter);
+  const travel = (innerHeight + bounds.height) / 2;
+  const progress = Math.max(0, Math.min(1, 1 - distance / travel));
+  const eased = progress * progress * (3 - 2 * progress);
+  image.style.setProperty('--scroll-scale', String(0.6 + 0.4 * eased));
+ }
+ function scheduleShowcase() {
+  if (!frame) frame = requestAnimationFrame(updateShowcase);
+ }
+ addEventListener('scroll', scheduleShowcase, { passive: true });
+ addEventListener('resize', scheduleShowcase);
+ reducedMotion.addEventListener('change', scheduleShowcase);
+ if ('ResizeObserver' in window) new ResizeObserver(scheduleShowcase).observe(showcase);
+ updateShowcase();
+}
+
 const carousel=document.querySelector('.hp-carousel');
 if(carousel){
  const slides=[...carousel.querySelectorAll('.hp-slide')];
