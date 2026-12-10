@@ -22,9 +22,9 @@
 [data-view=wall] .matrix-detail{display:none}
 [data-view=matrix] .studio{position:relative}
 [data-view=matrix] .pw-stage{height:auto;flex:1;min-height:0;overflow-x:hidden;background:transparent}
-body[data-view=matrix]{height:100svh;display:flex;flex-direction:column;background:#0b0b0b url(assets/home-2027/grain.webp) top center/100% auto;--space:clamp(24px,2.5vw,48px)}
+body[data-view=matrix]{height:100svh;display:flex;flex-direction:column;background:url(assets/home-2027/matrix-background.png) center top/100% auto no-repeat, #080808 url(assets/home-2027/grain.webp) center top/100% auto;--space:clamp(24px,2.5vw,48px)}
 .matrix-head,[data-view=matrix] .pw-gallery{width:min(100%,1920px);margin:auto;padding-inline:min(5.2vw,100px)}
-.matrix-head{display:flex;flex-direction:column;align-items:start;gap:clamp(32px,4vw,76px);padding-block:clamp(42px,5vw,96px) var(--space)}
+.matrix-head{display:flex;flex-direction:column;align-items:start;gap:80px;padding-block:clamp(42px,5vw,96px) 80px}
 .work-summary{font-size:clamp(28px,4.6vw,88px);font-weight:900;letter-spacing:-.045em;line-height:1.22;text-wrap:balance}
 .work-summary span{display:block;color:var(--orange)}
 .filters{gap:clamp(8px,.85vw,16px)}
@@ -44,4 +44,86 @@ body[data-view=matrix]{height:100svh;display:flex;flex-direction:column;backgrou
 .matrix-detail span{white-space:nowrap}
 [data-view=matrix] .pw-open{border-radius:40px;right:16px;top:16px}
 @media(max-width:900px){[data-view=matrix] .pw-gallery{grid-template-columns:1fr 1fr}[data-view=matrix] .pw-card{grid-column:span 1}[data-view=matrix] .pw-card[data-wide]{grid-column:span 2}[data-view=matrix] .matrix-image{height:36vw}[data-view=matrix] [data-wide] .matrix-image{height:47vw}}
-@media(max-width:620px){.matrix-head,[data-view=matrix] .pw-gallery{padding-inline:4vw}.matrix-head{padding-block:36px 24px;gap:30px}.work-summary{font-size:5.25vw;line-height:1.42;letter-spacing:-.04em}.filters{gap:6px}.filters button{font-size:14px;padding:0 2.6vw;min-height:40px}[data-view=matrix] .pw-gallery{grid-template-columns:1fr;gap:32px}[data-view=matrix] .pw-card,[data-view=matrix] .pw-card[data-wide]{grid-column:auto}[data-view=matrix] .pw-card .matrix-image{height:60vw;border-radius:12px}[data-view=matrix] .pw-card-copy{margin-top:12px}}
+@media(max-width:620px){.matrix-head,[data-view=matrix] .pw-gallery{padding-inline:4vw}.matrix-head{padding-block:36px 80px}.work-summary{font-size:5.25vw;line-height:1.42;letter-spacing:-.04em}.filters{gap:6px}.filters button{font-size:14px;padding:0 2.6vw;min-height:40px}[data-view=matrix] .pw-gallery{grid-template-columns:1fr;gap:32px}[data-view=matrix] .pw-card,[data-view=matrix] .pw-card[data-wide]{grid-column:auto}[data-view=matrix] .pw-card .matrix-image{height:60vw;border-radius:12px}[data-view=matrix] .pw-card-copy{margin-top:12px}}
+
+/* Shade the viewport edges while keeping the wall interactive. */
+[data-view=wall] .pw-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url("assets/home-2027/wall-shade.png") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.pw-wall-surface {
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-view=matrix] .pw-card {
+    transform: translateY(var(--reveal-shift, 0px));
+  }
+  [data-view=matrix] .pw-card:not(:focus-within) {
+    opacity: var(--reveal-opacity, 1);
+  }
+}
+
+[data-view=matrix] .pw-card {
+  border-radius: 16px;
+  overflow: hidden;
+}
+[data-view=matrix] .pw-card-copy {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: clamp(32px, 4vw, 74px) clamp(16px, 2vw, 44px) clamp(14px, 1.6vw, 32px);
+  background: linear-gradient(transparent, rgba(0,0,0,.92));
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+[data-view=matrix] .pw-card:is(:hover,:focus-visible) .pw-card-copy {
+  opacity: 1;
+}
+[data-view=matrix] .pw-card:is(:hover,:focus-visible) h2 {
+  color: #f7f7f7;
+}
+[data-view=matrix] .pw-card-copy p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7em;
+  margin-top: .45em;
+  text-align: left;
+  color: #c4c4c4;
+}
+[data-view=matrix] .matrix-detail,
+[data-view=matrix] .pw-open {
+  display: none;
+}
+
+body[data-view=matrix] {
+  isolation: isolate;
+  background: #000 url("assets/home-2027/matrix-case-grid.png") center top / 100% auto repeat-y;
+}
+body[data-view=matrix]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("assets/home-2027/matrix-background.png") center top / 100% auto no-repeat,
+              #080808 url("assets/home-2027/grain.webp") center top / 100% auto;
+  opacity: var(--matrix-background-opacity, 1);
+  transform: translateY(var(--matrix-background-y, 0px)) scale(1.08);
+  transform-origin: center top;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-view=matrix]::before {
+    animation: matrix-light-drift 12s ease-in-out infinite alternate;
+  }
+}
+@keyframes matrix-light-drift {
+  from { transform: translate(-1.2%, var(--matrix-background-y, 0px)) scale(1.08); }
+  to { transform: translate(1.2%, calc(var(--matrix-background-y, 0px) + 12px)) scale(1.13); }
+}

@@ -5,7 +5,7 @@
 @font-face{font-family:StudioMiSans;font-style:normal;font-weight:400;font-display:swap;src: url('assets/home-2027/MiSans-Regular.41cc4c745820e5f6.5.woff2') format('woff2');unicode-range:U+4e01,U+4e1d,U+4e43,U+4ebf,U+4f11,U+4f19,U+4f1f,U+4f38,U+4fb5,U+4fc3-4fc4,U+501f,U+5065,U+5144,U+5178,U+51b0,U+51e1,U+5200,U+5211,U+523a,U+52aa,U+5348,U+5356,U+5377,U+541b,U+5434,U+54f2,U+5510,U+552e-552f,U+559d,U+5634,U+56ed,U+5706,U+5766,U+57c3,U+57f9,U+5802,U+5854,U+585e,U+590f,U+5957,U+5965,U+59bb,U+59c6,U+59d1,U+59d3,U+5b59,U+5b81,U+5b87,U+5b8b,U+5bab,U+5bbd,U+5c0a,U+5c24,U+5ddd,U+5e84,U+5e8a,U+5e93,U+5e97,U+5ef6,U+5f03-5f04,U+5f31,U+5f92,U+5fcd,U+5fd8,U+6012,U+60b2,U+620f,U+6269,U+626c,U+6293,U+6298,U+62b1,U+62b5,U+62cd,U+62e5,U+632f,U+63aa,U+63e1,U+641e,U+6446,U+6469,U+65c1,U+66b4,U+66f2,U+66ff,U+672b,U+6731,U+675f,U+6768,U+6770,U+6790,U+67d3,U+6885,U+68ee,U+690d,U+6b32,U+6b4c,U+6b8b,U+6bc1,U+6bd5,U+6d1b,U+6d1e,U+6df7,U+6f5c,U+706f,U+70b8,U+719f,U+7237-7238,U+7259,U+725b,U+72c2,U+731b,U+7389,U+73a9,U+7532-7533,U+76d6,U+76d8,U+76db,U+76df,U+7840,U+786c,U+7956,U+7981,U+79c0-79c1,U+79cb,U+7a33,U+7a97,U+7ade,U+7b51,U+7bc7,U+7eaf,U+7eb8,U+7ec3,U+7edc,U+7eff,U+7f13,U+7ffb,U+8089,U+81e3,U+821e,U+8363,U+8428,U+8499,U+864e,U+865a,U+8857,U+8bad,U+8bbf,U+8bda,U+8bf8,U+8c0b,U+8c37,U+8d1d,U+8d2d,U+8d38,U+8d5b,U+8d75,U+8da3,U+8df3,U+8f6e-8f6f,U+8f7d,U+8fc5,U+8fce,U+8feb,U+8ff7,U+8ff9,U+9003,U+900f,U+9014,U+904d,U+906d,U+907f,U+90d1,U+9192,U+9488,U+9547,U+95ea,U+9634,U+9690,U+96c4-96c5,U+96ea,U+9707,U+9875-9876,U+9986,U+9aa8,U+9b3c,U+9ea6,U+9ebb,U+9ed8,U+9f13,U+9f50;}
 @font-face{font-family:StudioMiSans;font-style:normal;font-weight:400;font-display:swap;src: url('assets/home-2027/MiSans-Regular.f06a173509fe9b65.50.woff2') format('woff2');unicode-range:U+21-7e,U+a0-108;}
 
-.studio{--inset:100px;--top:40px;--size:32px;--leading:42px;--gap:80px;position:absolute;inset:0 0 auto;z-index:21;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;margin:0;padding:var(--top) var(--inset) 0;pointer-events:none;white-space:nowrap}
+.studio{--inset:100px;--top:40px;--size:24px;--leading:32px;--gap:80px;position:absolute;inset:0 0 auto;z-index:21;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;margin:0;padding:var(--top) var(--inset) 0;pointer-events:none;white-space:nowrap}
 .studio nav{display:flex;gap:var(--gap)}
 .studio a{pointer-events:auto;color:#999999;text-decoration:none;font:400 var(--size)/var(--leading) StudioMiSans,MiSans,"PingFang SC",sans-serif;letter-spacing:0;transition:color .2s}
 .studio .brand{letter-spacing:.1em}
@@ -13,10 +13,57 @@
 body[data-view=matrix] .studio,.site-header.studio{position:relative;padding-bottom:var(--top)}
 .site-header.studio{border:none;background:transparent;backdrop-filter:none}
 .site-header.studio+main{padding-top:0}
-.hp-case{padding-top:calc(40px + 42px)}
-@media(max-width:1050px){.studio{--inset:6vw;--size:2.9vw;--leading:1.3125;--gap:5vw}}
+.hp-case{padding-top:calc(40px + 32px)}
+@media(max-width:1050px){.studio{--inset:6vw;--size:min(24px,2.9vw);--leading:1.3125;--gap:5vw}}
 @media(max-width:700px){.studio{--inset:4vw;--top:24px;--size:3.4vw;--gap:3.2vw}.studio .brand{letter-spacing:.055em}.hp-case{padding-top:48px}}
 .studio .brand{display:inline-flex;align-items:center;gap:.4em}
-.studio .brand img{display:block;width:1.3125em;height:1.3125em;object-fit:contain;flex:none}
-@media(max-width:1100px) and (min-width:1051px){.studio{--gap:6vw}}
+.studio .brand img{display:block;width:min(42px,1.3125em);height:min(42px,1.3125em);object-fit:contain;flex:none}
 @media(max-width:700px){.studio .brand img{width:1.85em;height:1.85em}.studio .brand{gap:.35em}}
+
+.studio-contact {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: #f7f7f7;
+  text-align: left;
+}
+.studio-contact-panel {
+  position: relative;
+  display: block;
+  padding: clamp(56px, 6.25vw, 120px) max(5.2vw, calc((100% - 1680px) / 2));
+  min-height: clamp(210px, 20.84vw, 400px);
+  background: #000 url("assets/home-2027/bg-contact.webp") right top / 100% 100% no-repeat;
+}
+.studio-contact .studio-contact-label {
+  margin: 0 0 clamp(24px, 2.1vw, 40px);
+  color: #aaa;
+  font-size: clamp(16px, 1.25vw, 24px);
+}
+.studio-contact .studio-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px clamp(20px, 4.15vw, 80px);
+  font-size: clamp(16px, 2.05vw, 40px);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.studio-contact-links a,.studio-contact-links button {color: inherit;overflow-wrap: anywhere}
+.studio-contact-links button {background: none;border: 0;padding: 0;font: inherit;text-align: left;cursor: pointer}
+.studio-contact-links :is(a,button):is(:hover,:focus-visible) {color: #ff4c00}
+.studio-contact-status {position: absolute;bottom: 20px;font-size: 14px;color: #ccc}
+.studio-contact-extra {margin-top: 24px;font-size: 15px;color: #aaa}
+[data-view=matrix] .studio-contact-disclosure summary {display: none}
+[data-view=wall] .studio-contact {position: fixed;right: 24px;bottom: max(32px,env(safe-area-inset-bottom));width: auto;z-index: 29}
+[data-view=wall] .studio-contact-disclosure summary {cursor: pointer;list-style: none;background: #181818;padding: 8px 14px;border-radius: 999px;color: #ccc}
+[data-view=wall] .studio-contact-disclosure summary::-webkit-details-marker {display:none}
+[data-view=wall] .studio-contact-panel {position: absolute;right: 0;bottom: calc(100% + 12px);width: min(560px,calc(100vw - 48px));padding: 24px;min-height: 0;border-radius: 18px;border: 1px solid #ffffff35}
+[data-view=wall] .studio-contact-status {position: static;display:block}
+@media(max-width:620px){
+ .studio-contact .studio-contact-links {flex-direction: column;align-items: start}
+ [data-view=wall] .studio-contact{right: 10px;bottom: max(28px,env(safe-area-inset-bottom))}
+ [data-view=wall] .studio-contact-disclosure summary{font-size: 12px;padding: 8px}
+}
