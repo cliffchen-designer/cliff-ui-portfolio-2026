@@ -58,3 +58,139 @@ for(const button of document.querySelectorAll('[data-copy]')){
   catch{status.textContent=`微信号：${button.dataset.copy}，可选中文字复制`;}
  });
 }
+
+// Only the cover artwork is refracted. Links and semantic text stay in the DOM.
+(async function coverLens(){
+ const hero=document.querySelector('.hp-hero');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ if(!hero || motion.matches || location.protocol==='file:' || new URLSearchParams(location.search).get('lens')==='off')return;
+ const title=hero.querySelector('.hp-hero-type');
+ const bg=new Image();
+ bg.src='assets/home-2027/hero.webp';
+ await Promise.all([bg.decode(),document.fonts.ready]);
+ const canvas=document.createElement('canvas');
+ const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false});
+ if(!gl)return;
+ const program=gl.createProgram();
+ function shader(type,source){
+  const part=gl.createShader(type);
+  gl.shaderSource(part,source);gl.compileShader(part);
+  if(!gl.getShaderParameter(part,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(part));
+  gl.attachShader(program,part);
+ }
+ shader(gl.VERTEX_SHADER,`attribute vec2 pos;
+ varying vec2 uv;
+ void main(){uv=vec2(.5+.5*pos.x,.5-.5*pos.y);gl_Position=vec4(pos,0.,1.);}`);
+ shader(gl.FRAGMENT_SHADER,`precision highp float;
+ varying vec2 uv;
+ uniform sampler2D artwork;
+ uniform vec2 focus,ratio;
+ uniform float strength,hold,ring,amplitude;
+ void main(){
+  vec2 v=(uv-focus)*ratio;
+  float d=length(v);
+  float curve=strength*exp(-10.0*d*d);
+  float ripple=amplitude*exp(-65.0*(d-ring)*(d-ring));
+  vec2 offset=v*(curve-hold*exp(-3.0*d*d)+ripple/max(.16,d))/ratio;
+  vec2 edge=min(uv,1.-uv)*ratio;
+  offset*=smoothstep(0.,.094,min(edge.x,edge.y));
+  vec3 rgb=texture2D(artwork,uv-offset).rgb;
+  rgb.r=texture2D(artwork,uv-offset*1.045).r;
+  rgb.b=texture2D(artwork,uv-offset*.955).b;
+  gl_FragColor=vec4(rgb,1.);
+ }`);
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
+ gl.useProgram(program);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const pos=gl.getAttribLocation(program,'pos');
+ gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ const uniform=name=>gl.getUniformLocation(program,name);
+ const focus=uniform('focus'),ratio=uniform('ratio'),strength=uniform('strength'),hold=uniform('hold'),ring=uniform('ring'),amplitude=uniform('amplitude');
+ canvas.setAttribute('aria-hidden','true');
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+ hero.prepend(canvas);
+ let w,h,x=.5,y=.5,tx=x,ty=y,speed=0,power=0,pull=0,down=0,released=-Infinity,wave=0;
+ let frame=0,last=0,moved=0,inside=false,visible=true,ready=false;
+ function paint(){
+  const rect=hero.getBoundingClientRect();
+  w=rect.width;h=rect.height;
+  const scale=Math.min(devicePixelRatio,2,gl.getParameter(gl.MAX_TEXTURE_SIZE)/Math.max(w,h),Math.sqrt(4200000/(w*h)));
+  const layer=document.createElement('canvas');
+  canvas.width=layer.width=Math.round(w*scale);canvas.height=layer.height=Math.round(h*scale);
+  const ctx=layer.getContext('2d');
+  ctx.scale(scale,scale);
+  const cover=Math.max(w/bg.width,h/bg.height),mobile=matchMedia('(max-width:760px)').matches;
+  ctx.drawImage(bg,(w-bg.width*cover)*(mobile?.62:.5),(h-bg.height*cover)*(mobile?0:.5),bg.width*cover,bg.height*cover);
+  for(const line of title.children){
+   const style=getComputedStyle(line),box=line.getBoundingClientRect();
+   ctx.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+   ctx.fillStyle=style.color;
+   const measure=ctx.measureText(line.textContent);
+   const baseline=box.top-rect.top+(box.height+measure.fontBoundingBoxAscent-measure.fontBoundingBoxDescent)/2;
+   const range=document.createRange();
+   for(let i=0;i<line.textContent.length;i++){
+    range.setStart(line.firstChild,i);range.setEnd(line.firstChild,i+1);
+    ctx.fillText(line.textContent[i],range.getBoundingClientRect().left-rect.left,baseline);
+   }
+  }
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,layer);
+  gl.uniform2f(ratio,w/Math.min(w,h),h/Math.min(w,h));
+  ready=true;request();
+ }
+ function request(){
+  if(!frame && ready && visible && !motion.matches)frame=requestAnimationFrame(draw);
+ }
+ function draw(now){
+  frame=0;
+  const dt=Math.min(64,now-last);last=now;
+  const follow=ms=>1-Math.exp(-dt/ms);
+  x+=(tx-x)*follow(105);y+=(ty-y)*follow(105);
+  speed*=Math.exp(-dt/270);
+  power+=((inside?.115+.255*speed:0)-power)*follow(inside?75:155);
+  pull+=((down?.46:0)-pull)*follow(down?510:75);
+  const phase=Math.max(0,Math.min(1,(now-released)/1700));
+  gl.uniform2f(focus,x,y);gl.uniform1f(strength,power);
+  gl.uniform1f(hold,pull);gl.uniform1f(ring,1.6*phase*(2-phase));
+  gl.uniform1f(amplitude,wave*(1-phase)*(1-phase));
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  const active=inside||power>.0005||pull>.0005||phase<1;
+  canvas.hidden=!active;title.style.opacity=active?'0':'';
+  if(active && (phase<1||speed>.001||Math.abs(power-(inside?.115:0))>.0004||Math.abs(pull-(down?.46:0))>.0004||Math.abs(x-tx)+Math.abs(y-ty)>.0001))request();
+ }
+ function move(e){
+  if(!ready||motion.matches)return;
+  if(e.target.closest('a,button')){leave();return;}
+  const r=hero.getBoundingClientRect(),nx=(e.clientX-r.left)/w,ny=(e.clientY-r.top)/h;
+  if(!inside){x=nx;y=ny;}
+  else speed=Math.max(speed,Math.min(1,Math.hypot((nx-tx)*w,(ny-ty)*h)/Math.max(8,e.timeStamp-moved)/1.8));
+  moved=e.timeStamp;tx=nx;ty=ny;inside=true;request();
+ }
+ function release(){
+  if(!down)return;
+  released=performance.now();wave=.023+.055*Math.min(1,(released-down)/1400);down=0;request();
+ }
+ function leave(){inside=false;speed=0;release();request();}
+ hero.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(e)});
+ hero.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||e.target.closest('a,button')||!ready||motion.matches)return;
+  move(e);down=performance.now();released=-Infinity;request();
+ });
+ hero.addEventListener('pointerleave',leave);
+ addEventListener('pointerup',e=>{release();if(e.pointerType==='touch')leave()});
+ addEventListener('pointercancel',leave);addEventListener('blur',leave);
+ function reset(){
+  cancelAnimationFrame(frame);frame=down=power=pull=speed=0;inside=false;released=-Infinity;
+  canvas.hidden=true;title.style.opacity='';
+ }
+ motion.addEventListener('change',reset);
+ canvas.addEventListener('webglcontextlost',()=>{ready=false;reset()});
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible)reset();else request()}).observe(hero);
+ canvas.hidden=true;
+ new ResizeObserver(paint).observe(hero);
+})().catch(error=>console.warn('首页保留静态封面',error));
