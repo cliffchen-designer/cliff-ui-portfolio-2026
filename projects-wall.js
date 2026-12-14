@@ -42,7 +42,7 @@ export function createProjectWall(stage,sourceCards,reducedMotion){
  const count=sourceCards.length;
  function build(){
   const nextColumns=Math.ceil((width/pitchX+3)/count)*count;
-  const periodRows=Math.max(1,Math.ceil(count/3));
+  const periodRows=count%3===0?count/3:count;
   const nextRows=Math.ceil((height/pitchY+3)/periodRows)*periodRows;
   if(nextColumns===columns&&nextRows===rows)return;
   columns=nextColumns;rows=nextRows;tiles=[];

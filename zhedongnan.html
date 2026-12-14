@@ -1,0 +1,185 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/home-2027/cliff-logo.png"><meta name="description" content="浙东南水资源配置工程 App 设计案例，展示进度计划、任务筛选、问题处理与档案查找。"><title>浙东南水资源配置工程</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:"PingFang SC",sans-serif;overflow-anchor:none}
+img{display:block;width:100%;height:auto}
+#air,#grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#air{overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#271f1b,#0e0d0e 58%,#060607)}
+#air::before,#air::after{content:"";position:absolute;inset:0}
+#air::before{background:url("assets/home-2027/case-cover-bg.png") center/100% 100% no-repeat;filter:blur(9px) brightness(1.35);mix-blend-mode:screen;mask-image:radial-gradient(ellipse 49% 75% at 82% 0%,black 26%,transparent 96%),linear-gradient(to right,black 82%,transparent 100%);mask-composite:intersect;transform-origin:80% 0;animation:drift 24s ease-in-out infinite}
+#air::after{mask-image:linear-gradient(to right,transparent,black 14% 86%,transparent);background:radial-gradient(ellipse 37% 28% at 31% 50%,#f56c2840,transparent 90%),radial-gradient(ellipse 26% 21% at 76% 45%,#ff742552,transparent 95%);animation:sway 19s ease-in-out infinite}
+@keyframes drift{
+ 0%,100%{transform:translate(6%,-6%) scale(1.48,1.65) skewX(-12deg)}
+ 45%{transform:translate(-29%,-4%) scale(1.75,2.1) skewX(19deg)}
+ 75%{transform:translate(-9%,-13%) scale(1.4,1.8) skewX(-19deg)}
+}
+@keyframes sway{
+ 0%,100%{transform:translate(-15%,19%) rotate(-18deg)}
+ 50%{transform:translate(14%,-8%) rotate(22deg) scale(1.23,.94)}
+}
+@media(prefers-reduced-motion:reduce){#air::before,#air::after{animation-play-state:paused}}
+#grain{opacity:.19;mix-blend-mode:soft-light}
+.intro{height:calc(var(--stage) + var(--travel))}
+.stage{position:sticky;top:0;height:var(--stage);overflow:clip}
+.screen,.machine{position:absolute;left:50%;transform:translate(-50%,-50%)}
+.machine{pointer-events:none}
+.shadow{position:absolute;left:50%;transform:translate(-50%,-50%);aspect-ratio:3.65;pointer-events:none;
+ background:radial-gradient(ellipse 19% 4% at 50% 50%,#000 80%,transparent 100%),
+ radial-gradient(ellipse 28% 14% at 47% 52%,#000e 25%,transparent 90%),
+ radial-gradient(ellipse 34% 19% at 39% 45%,#000b 10%,transparent 95%),
+ radial-gradient(ellipse 50% 50% at 56% 44%,#ffceb047 10%,#df8e5626 46%,transparent 90%)}
+.shadow::before{content:"";position:absolute;left:9%;bottom:38%;width:82%;height:230%;background:radial-gradient(ellipse 42% 51% at 49% 55%,#ffbe883d,#e2834117 66%,transparent),radial-gradient(ellipse 34% 48% at 42% 55%,#000b,transparent);filter:blur(12px)}
+.shadow::after{content:"";position:absolute;left:25%;width:50%;height:10%;top:46%;border-radius:50%;background:#000;filter:blur(8px)}
+.screen{overflow:hidden;background:#101010}
+.screen>*{position:absolute;inset:0;width:100%;height:100%}
+.compact,#original{object-fit:cover;object-position:32% center}
+.boards button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.boards button:focus-visible{outline:3px solid #ff590e;outline-offset:-4px}
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:#090909;overscroll-behavior:contain}
+dialog img{width:clamp(1200px,155vw,2400px);cursor:zoom-out}
+dialog button{position:fixed;z-index:1;top:16px;right:18px;border:1px solid #ffffff50;background:#111e;border-radius:50%;width:44px;height:44px;color:white;font:28px sans-serif;cursor:pointer}
+html:has(dialog[open]){overflow:hidden}
+.screen:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#080b191a 2px 3px),radial-gradient(ellipse,#0000 52%,#19223855);opacity:var(--crt)}
+footer{position:absolute;bottom:calc(100% - 95dvh);left:6%;width:88%;display:flex;justify-content:space-between;color:#eee;font-size:clamp(12px,1vw,16px);letter-spacing:.05em;text-shadow:0 1px 5px black}
+footer span:first-child:before{content:"";display:inline-block;width:6px;height:6px;background:#ff5000;border-radius:50%;margin-right:10px}
+.boards{position:relative;width:var(--end);margin:calc(-1 * var(--gap)) auto 0;opacity:0}
+.studio{position:fixed;z-index:10;top:32px;left:3vw;right:3vw;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;pointer-events:none;font-size:20px;line-height:1.25}
+.studio a{pointer-events:auto;text-decoration:none;color:inherit;display:flex;align-items:center;white-space:nowrap;transition:background-color .22s,color .22s,box-shadow .22s}
+.studio .brand{justify-self:start;gap:10px;font-weight:500;letter-spacing:.025em;text-shadow:0 1px 4px #000,0 0 12px #0009}
+.brand img{width:32px;border-radius:50%}
+.studio nav,.studio .contact{border-radius:99px;border:1px solid #ffffff36;box-shadow:inset 0 1px 1px #ffffff21,0 7px 24px #0003;background:#131313db;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.studio nav{display:flex;padding:4px;gap:2px;pointer-events:auto}
+.studio nav a{padding:9px 21px;color:#c7c7c7;border-radius:99px}
+.studio nav a[aria-current],.studio nav a:hover{background:#ffffff24;color:white;box-shadow:inset 0 1px 1px #ffffff26,0 2px 7px #0004}
+.studio nav:has(a:hover) a[aria-current]:not(:hover){background:transparent;box-shadow:none;color:#ccc}
+.studio .contact{justify-self:end;padding:12px 20px;color:#151515;background:#f5f4f1;gap:6px;box-shadow:inset 0 0 0 1px #0002,0 6px 22px #0003}
+.studio .contact:hover{background:#ff590e}
+.studio a:focus-visible{outline:2px solid #ff590e;outline-offset:3px}
+.studio.reading .brand{background:#141414e6;border-radius:99px;padding:6px 14px 6px 6px}
+@media(max-width:920px),(max-height:720px){
+ .studio{font-size:16px;top:18px}
+ .studio nav a{padding:7px 13px}
+ .studio .contact{padding:10px 14px}
+}
+@media(max-width:760px){
+ .studio .brand span{display:none}
+ .studio.reading .brand{padding:2px}
+ .studio{font-size:14px;top:max(14px,env(safe-area-inset-top))}
+ .studio nav a{padding:7px 10px}
+ .studio .contact{padding:9px 10px}
+}
+@media(max-width:520px){
+ .studio{left:2vw;right:2vw;font-size:clamp(11px,3.2vw,14px)}
+ .studio nav{padding:3px;gap:0}
+ .studio nav a{padding:8px 1.55vw}
+ .studio .contact{padding:9px 1.6vw;gap:2px}
+ .brand img{width:28px}
+}
+
+.related{position:relative;background:#0b0b0b repeating-linear-gradient(90deg,transparent 0 calc(4vw - 1px),#ffffff0d calc(4vw - 1px) 4vw);padding:clamp(96px,9vw,180px) 6.25% 8%;color:#f7f7f7}
+.related:before{content:"";position:absolute;inset:0;pointer-events:none;background:url(assets/home-2027/grain.webp) center/cover;opacity:.35}
+.related a{position:relative;text-decoration:none;color:inherit;display:block}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6vw}
+.cases figure{margin:0;aspect-ratio:5/3;overflow:hidden;background:#000}
+.cases img{height:100%;object-fit:contain;transition:transform .35s}
+.cases a:is(:hover,:focus-visible) img{transform:scale(1.04)}
+.cases h2{color:#ff5000;font-size:clamp(19px,2.08vw,40px);margin:clamp(16px,2vw,38px) 0 clamp(10px,1.25vw,24px);line-height:1.35}
+.cases p{color:#aaa;margin:0;font-size:clamp(15px,1.25vw,24px);line-height:1.8}
+.related .more{width:max-content;margin:clamp(46px,5vw,96px) auto 0;border-bottom:2px solid #ff5000;padding-bottom:10px;font-size:clamp(17px,1.4vw,26px)}
+.related a:focus-visible{outline:2px solid #ff5000;outline-offset:6px}
+@media(max-width:760px){.cases{grid-template-columns:1fr;gap:40px}.related{padding:80px 6% 64px;background-size:100% 100%}.cases h2{font-size:22px}}
+</style><link rel="stylesheet" href="mockups.css"></head><body>
+<div id="air" aria-hidden="true"></div>
+<canvas id="grain" aria-hidden="true"></canvas>
+<header class="studio"><a class="brand" href="index.html"><img src="assets/home-2027/cliff-logo.png" width="42" height="42" alt=""><span>cliff’s studio</span></a><nav aria-label="主导航"><a href="index.html">我的首页</a><a href="projects.html?view=wall" aria-current="page">我的作品</a><a href="about.html">个人简历</a></nav><a class="contact" href="mailto:cyh13735921496@gmail.com">联系我 <span aria-hidden="true">↗</span></a></header>
+<main><div class="intro"><section class="stage" aria-label="浙东南水资源配置工程封面">
+<div class="shadow"></div><div class="screen">
+<img class="compact" src="assets/zdn/cover43.png" alt=""><img id="original" src="assets/zdn/1.png" width="2400" height="1350" alt="浙东南水资源配置工程 · 进度计划与问题处理"><canvas id="snow" width="480" height="360" aria-hidden="true"></canvas></div>
+<img class="machine" src="assets/pc/restored.png" alt="">
+<footer><span>浙东南水资源配置工程</span><span>向下滚动 ↓</span></footer></section></div>
+<div class="boards"><button type="button" aria-label="放大查看：从工程首页进入计划"><img src="assets/zdn/2.png" alt="从工程首页进入计划" width="2400" height="1350" loading="eager" decoding="async"></button>
+<button type="button" aria-label="放大查看：界面层级"><img src="assets/zdn/3.png" alt="界面层级" width="2400" height="1350" loading="lazy" decoding="async"></button>
+<button type="button" aria-label="放大查看：筛选与任务定位"><img src="assets/zdn/4.png" alt="筛选与任务定位" width="2400" height="1350" loading="lazy" decoding="async"></button>
+<button type="button" aria-label="放大查看：详情页的阅读顺序"><img src="assets/zdn/5.png" alt="详情页的阅读顺序" width="2400" height="1350" loading="lazy" decoding="async"></button>
+<button type="button" aria-label="放大查看：执行状态和进度风险"><img src="assets/zdn/6.png" alt="执行状态和进度风险" width="2400" height="1350" loading="lazy" decoding="async"></button>
+<button type="button" aria-label="放大查看：从进展到问题"><img src="assets/zdn/7.png" alt="从进展到问题" width="2400" height="1350" loading="lazy" decoding="async"></button>
+<button type="button" aria-label="放大查看：处理已有问题"><img src="assets/zdn/8.png" alt="处理已有问题" width="2400" height="1350" loading="lazy" decoding="async"></button>
+<button type="button" aria-label="放大查看：更新进展与反馈新问题"><img src="assets/zdn/9.png" alt="更新进展与反馈新问题" width="2400" height="1350" loading="lazy" decoding="async"></button>
+<button type="button" aria-label="放大查看：档案与问答探索"><img src="assets/zdn/10.png" alt="档案与问答探索" width="2400" height="1350" loading="lazy" decoding="async"></button>
+<button type="button" aria-label="放大查看：设计小结"><img src="assets/zdn/11.png" alt="设计小结" width="2400" height="1350" loading="lazy" decoding="async"></button></div><section class="related" aria-label="关联案例"><div class="cases"><a href="construction.html"><figure><img src="assets/mockups/construction.webp" loading="lazy" alt=""></figure><h2>建管 App 设计升级</h2><p>回看浙东南沿用的建管设计规范，了解信息层级、列表布局和表单反馈的设计依据。</p></a>
+<a href="hydrology-stations.html"><figure><img src="assets/station/calendar.png" loading="lazy" alt=""></figure><h2>浙江水文 · 我的测站</h2><p>用日历组织测站任务，围绕人工观测与校核填报，设计水位、雨量等信息的查看和修订界面。</p></a>
+<a href="ring-dike-tender.html"><figure><img src="assets/tender/overview.png" loading="lazy" alt=""></figure><h2>环湖大堤 · 招投标管理</h2><p>按采购申请、招标公告和中标登记组织统计总览，集中提示待发公告与待登记事项。</p></a></div><a class="more" href="projects.html?view=matrix">更多作品</a></section></main>
+<dialog aria-label="画板原图"><form method="dialog"><button aria-label="关闭大图">×</button></form><img alt=""></dialog><script>
+const $=s=>document.querySelector(s),screenBox=$('.screen'),pc=$('.machine'),boards=$('.boards');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>clamp(x)**2*(3-2*clamp(x));
+const air=$('#air');
+function staticNoise(ctx,pixels){
+ const values=new Uint32Array(pixels.data.buffer);
+ for(let i=0;i<values.length;i++)values[i]=0xff000000|((Math.random()*256|0)*65793);
+ ctx.putImageData(pixels,0,0);
+}
+const snow=$('#snow').getContext('2d'),noise=snow.createImageData(480,360);
+let start=performance.now(),last=-100,boot=!reduced;
+function animate(now){
+ if(document.hidden)return;
+ if(now-last>48){
+  last=now;
+  if(boot){
+   const age=now-start;
+   staticNoise(snow,noise);
+   snow.canvas.style.opacity=1-ease((age-340)/820);
+   if(age>=1160)boot=false;
+  }
+ }
+ if(boot)requestAnimationFrame(animate);
+}
+let travel,end,unit,release,queued=false;
+function resize(){
+ const w=document.documentElement.clientWidth,h=innerHeight;
+ end=w;unit=0.82*Math.min(w*.89/1728,Math.min(h*.76,Math.max(h*.42,h-(h>720?208:150)))/2014,820/1728);
+ travel=Math.round(h*.86);release=travel+Math.round(h*.5);
+ const style=document.documentElement.style;
+ style.setProperty('--travel',release+'px');style.setProperty('--end',end+'px');style.setProperty('--stage',Math.max(h,end*9/16)+'px');style.setProperty('--gap',Math.max(0,(h-end*9/16)/2)+'px');
+ const grain=$('#grain'),density=Math.min(devicePixelRatio,2);
+ grain.width=Math.round(w*density);grain.height=Math.round(h*density);
+ const ctx=grain.getContext('2d');staticNoise(ctx,ctx.createImageData(grain.width,grain.height));
+ render();
+}
+function render(){
+ queued=false;
+ const h=innerHeight,p=clamp(scrollY/travel),m=ease(p),layout=ease((p-.36)/.54);
+ const mix=(a,b,f=m)=>a+(b-a)*f;
+ const w=mix(1328*unit,end),height=w*mix(.75,.5625,layout);
+ const cy=Math.max(height/2,h/2-397*unit*(1-ease(p*1.4))),scale=w/1328;
+ const opacity=1-ease((p-.045)/.32);
+ Object.assign($(".shadow").style,{width:4140*scale+"px",top:cy+1404*scale+"px",opacity});
+ Object.assign(pc.style,{top:cy+397*scale+'px',width:1728*scale+'px',left:'calc(50% - '+16*scale+'px)',opacity});
+ $('.studio').classList.toggle('reading',p>.33);
+ $('footer').style.opacity=opacity;
+ Object.assign(screenBox.style,{top:cy+'px',width:w+'px',height:height+'px',borderRadius:6*opacity+'% / '+9*opacity+'%'});
+ screenBox.style.setProperty('--crt',opacity);
+ $('#original').style.opacity=ease((layout-.18)/.54);
+ if(scrollY>0||reduced){boot=false;snow.canvas.style.opacity=0}
+ air.style.opacity=1-m;
+ air.style.display=p===1?'none':'';
+
+ boards.style.opacity=ease((scrollY-release)/Math.min(135,h*.16));
+
+}
+addEventListener('resize',resize);
+addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(render)}},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&boot)requestAnimationFrame(animate)});
+const viewer=$('dialog'),detail=viewer.querySelector('img');
+boards.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const img=button.querySelector('img');
+ detail.src=img.src;detail.alt=img.alt;
+ viewer.showModal();viewer.scrollTo(0,0);
+});
+detail.onclick=()=>viewer.close();
+resize();animate(performance.now());
+</script></body></html>

@@ -1,0 +1,24 @@
+/* Use the same transparent device across project links. */
+a[href="construction.html"]{--pool:#b27856;--rim:#674337;--ink:#1a1014}
+a[href="zhedongnan.html"]{--pool:#338cde;--rim:#164492;--ink:#060f32}
+.computer .pw-artwork,.hp-construction-images figure,.cases a:first-child figure{
+ background:radial-gradient(ellipse 42% 7% at 50% 91%,#02040ece,transparent 93%),
+ radial-gradient(ellipse 86% 68% at 65% 42%,var(--pool),var(--rim) 49%,var(--ink) 100%);
+}
+.hp-construction-images figure{margin:0;aspect-ratio:5/3;overflow:hidden;border-radius:16px}
+.hp-construction-images figure img,.cases a:first-child figure img{height:100%;width:100%;object-fit:contain;padding-block:5%;filter:drop-shadow(0 10px 12px #03000c55)}
+.hp-construction-images h3{font-size:clamp(21px,2vw,38px);color:var(--orange);margin:22px 0 10px}
+[data-view=matrix] .pw-artwork:before{content:none}
+[data-view=matrix] .computer .pw-artwork img{height:84%;filter:drop-shadow(0 10px 14px #02010d60)}
+[data-view=wall] .computer .pw-artwork{padding:0 0 14%;background-position:center}
+[data-view=wall] .computer .pw-artwork img{height:82%}
+[data-view=wall] .computer h2{font-size:clamp(16px,calc(var(--wall-card-width)*.054),32px)}
+[data-view=wall] .computer .pw-card-copy p{display:none}
+.pw-card[href="water-ai.html"] .pw-artwork{background:linear-gradient(125deg,#384696,#8198ef 54%,#364495)}
+.pw-card[href="hydrology-stations.html"] .pw-artwork{background:radial-gradient(ellipse at 63% 34%,#58c5ec,#1967c3 55%,#0a2f7c)}
+.pw-card[href="operations.html"] .pw-artwork{background:linear-gradient(140deg,#295e79,#6abccc 55%,#186585)}
+.pw-card[href="ring-dike-tender.html"] .pw-artwork{background:linear-gradient(145deg,#0f5763,#22a4ab 63%,#084858)}
+.pw-card[href="jingling.html"] .pw-artwork{--light:#116274}
+.pw-card[href="caoe-flood-control.html"] .pw-artwork{--light:#0a557a}
+.pw-card[href="pingyang-floodway.html"] .pw-artwork{--light:#23737d}
+[data-view=wall] .pw-stage::after{opacity:.62}

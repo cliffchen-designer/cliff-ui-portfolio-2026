@@ -1,6 +1,6 @@
 // Dynamic import keeps the controller compatible with cached classic-script pages.
 (async()=>{
-const {createProjectWall}=await import('./projects-wall.js?v=20261210-curved');
+const {createProjectWall}=await import('./projects-wall.js?v=pair3');
 const stage=document.querySelector('.pw-stage');
 const gallery=stage.querySelector('.pw-gallery');
 const header=document.querySelector('.studio');
@@ -16,6 +16,7 @@ let selected='全部';
 function arrange(){
  const shown=cards.filter(card=>selected==='全部'||card.dataset.kinds.split(' ').includes(selected));
  const rows={
+  10:[[6,6],[4,4,4],[5,7],[4,4,4]],
   9:[[7,5],[4,4,4],[5,7],[6,6]],
   5:[[7,5],[4,4,4]],
   4:[[7,5],[5,7]],
@@ -66,7 +67,7 @@ function updateScrollReveal(){
  cards.forEach((card,index)=>{
   const progress=positions[index];
   card.style.setProperty('--reveal-shift',((1-progress)*Math.min(230,height*(.23+.08*(revealOrder.get(card)??0))))+'px');
-  card.style.setProperty('--reveal-opacity',progress);
+  card.style.setProperty('--reveal-opacity',Math.min(1,progress*2.8));
  });
 }
 function scheduleScrollReveal(){
