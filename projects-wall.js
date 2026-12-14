@@ -53,7 +53,7 @@ export function createProjectWall(stage,sourceCards,reducedMotion){
    const card=sourceCards[index].cloneNode(true);
    card.classList.add('pw-wall-tile');card.removeAttribute('id');card.style.visibility='hidden';
    card.tabIndex=-1;card.setAttribute('aria-hidden','true');
-   const image=card.querySelector('img');image.loading='eager';
+   const image=card.querySelector('img');if(card.classList.contains('mobile-case'))image.src=image.src.replace('-phone.webp','-wall.webp');image.loading='eager';
    fragment.append(card);tiles.push({card,image,gx,gy,index,visible:false,corners:null});
   }
   surface.replaceChildren(fragment);

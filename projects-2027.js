@@ -1,6 +1,6 @@
 // Dynamic import keeps the controller compatible with cached classic-script pages.
 (async()=>{
-const {createProjectWall}=await import('./projects-wall.js?v=pair3');
+const {createProjectWall}=await import('./projects-wall.js?v=mobile4');
 const stage=document.querySelector('.pw-stage');
 const gallery=stage.querySelector('.pw-gallery');
 const header=document.querySelector('.studio');
