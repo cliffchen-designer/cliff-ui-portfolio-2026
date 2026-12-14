@@ -83,7 +83,9 @@ for(const button of document.querySelectorAll('[data-copy]')){
  void main(){uv=vec2(.5+.5*pos.x,.5-.5*pos.y);gl_Position=vec4(pos,0.,1.);}`);
  shader(gl.FRAGMENT_SHADER,`precision highp float;
  varying vec2 uv;
- uniform sampler2D artwork;
+ uniform sampler2D artwork,backdrop;
+ uniform float time;
+ uniform vec4 strokes[8];
  uniform vec2 focus,ratio;
  uniform float strength,hold,ring,amplitude;
  void main(){
@@ -94,10 +96,23 @@ for(const button of document.querySelectorAll('[data-copy]')){
   vec2 offset=v*(curve-hold*exp(-3.0*d*d)+ripple/max(.16,d))/ratio;
   vec2 edge=min(uv,1.-uv)*ratio;
   offset*=smoothstep(0.,.094,min(edge.x,edge.y));
-  vec3 rgb=texture2D(artwork,uv-offset).rgb;
-  rgb.r=texture2D(artwork,uv-offset*1.045).r;
-  rgb.b=texture2D(artwork,uv-offset*.955).b;
-  gl_FragColor=vec4(rgb,1.);
+  vec2 q=uv-offset;
+  // Only the warm upper-right pool moves at rest.
+  vec2 local=(q-vec2(.815,.18))/vec2(.24,.38);
+  float mask=1.-smoothstep(.18,1.,length(local));
+  vec2 flow=vec2(sin(time+local.y*3.),cos(.73*time+local.x*3.5));
+  vec2 bg=q+mask*flow*vec2(.017,.026);
+  float trail=0.;
+  for(int i=0;i<8;i++){
+   vec4 stroke=strokes[i];
+   vec2 delta=(uv-stroke.xy)*ratio;
+   float falloff=max(0.,1.-dot(delta,delta)*32.);
+   bg-=stroke.zw*falloff*falloff;
+   trail+=length(stroke.zw)*falloff;
+  }
+  vec3 rgb=texture2D(backdrop,bg).rgb+vec3(.19,.065,.018)*min(.22,trail);
+  vec4 type=texture2D(artwork,q);
+  gl_FragColor=vec4(mix(rgb,type.rgb,type.a),1.);
  }`);
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
@@ -106,9 +121,17 @@ for(const button of document.querySelectorAll('[data-copy]')){
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  const pos=gl.getAttribLocation(program,'pos');
  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+ function texture(slot){
+  gl.activeTexture(slot);
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
  for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ }
+ texture(gl.TEXTURE0);texture(gl.TEXTURE1);
+ const clock=gl.getUniformLocation(program,'time'),brush=gl.getUniformLocation(program,'strokes[0]');
+ gl.uniform1i(gl.getUniformLocation(program,'backdrop'),1);
+ const strokes=new Float32Array(32);
+ let cursor=0;
  const uniform=name=>gl.getUniformLocation(program,name);
  const focus=uniform('focus'),ratio=uniform('ratio'),strength=uniform('strength'),hold=uniform('hold'),ring=uniform('ring'),amplitude=uniform('amplitude');
  canvas.setAttribute('aria-hidden','true');
@@ -126,6 +149,10 @@ for(const button of document.querySelectorAll('[data-copy]')){
   ctx.scale(scale,scale);
   const cover=Math.max(w/bg.width,h/bg.height),mobile=matchMedia('(max-width:760px)').matches;
   ctx.drawImage(bg,(w-bg.width*cover)*(mobile?.62:.5),(h-bg.height*cover)*(mobile?0:.5),bg.width*cover,bg.height*cover);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,layer);
+  gl.activeTexture(gl.TEXTURE0);
+  ctx.clearRect(0,0,w,h);
   for(const line of title.children){
    const style=getComputedStyle(line),box=line.getBoundingClientRect();
    ctx.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
@@ -148,6 +175,7 @@ for(const button of document.querySelectorAll('[data-copy]')){
  }
  function draw(now){
   frame=0;
+  if(!inside&&now-last<32){request();return;}
   const dt=Math.min(64,now-last);last=now;
   const follow=ms=>1-Math.exp(-dt/ms);
   x+=(tx-x)*follow(105);y+=(ty-y)*follow(105);
@@ -158,10 +186,14 @@ for(const button of document.querySelectorAll('[data-copy]')){
   gl.uniform2f(focus,x,y);gl.uniform1f(strength,power);
   gl.uniform1f(hold,pull);gl.uniform1f(ring,1.6*phase*(2-phase));
   gl.uniform1f(amplitude,wave*(1-phase)*(1-phase));
+  for(let i=0;i<32;i+=4){
+   strokes[i+2]*=Math.exp(-dt/540);strokes[i+3]*=Math.exp(-dt/540);
+  }
+  gl.uniform4fv(brush,strokes);
+  gl.uniform1f(clock,now*.00038);
   gl.drawArrays(gl.TRIANGLES,0,3);
-  const active=inside||power>.0005||pull>.0005||phase<1;
-  canvas.hidden=!active;title.style.opacity=active?'0':'';
-  if(active && (phase<1||speed>.001||Math.abs(power-(inside?.115:0))>.0004||Math.abs(pull-(down?.46:0))>.0004||Math.abs(x-tx)+Math.abs(y-ty)>.0001))request();
+  canvas.hidden=false;title.style.opacity='0';
+  request();
  }
  function move(e){
   if(!ready||motion.matches)return;
@@ -169,6 +201,11 @@ for(const button of document.querySelectorAll('[data-copy]')){
   const r=hero.getBoundingClientRect(),nx=(e.clientX-r.left)/w,ny=(e.clientY-r.top)/h;
   if(!inside){x=nx;y=ny;}
   else speed=Math.max(speed,Math.min(1,Math.hypot((nx-tx)*w,(ny-ty)*h)/Math.max(8,e.timeStamp-moved)/1.8));
+  if(down&&inside){
+   const dx=nx-tx,dy=ny-ty;
+   const gain=Math.min(1.8,.027/Math.max(.001,Math.hypot(dx,dy)));
+   strokes.set([nx,ny,dx*gain,dy*gain],cursor);cursor=(cursor+4)%32;
+  }
   moved=e.timeStamp;tx=nx;ty=ny;inside=true;request();
  }
  function release(){
@@ -176,7 +213,7 @@ for(const button of document.querySelectorAll('[data-copy]')){
   released=performance.now();wave=.023+.055*Math.min(1,(released-down)/1400);down=0;request();
  }
  function leave(){inside=false;speed=0;release();request();}
- hero.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(e)});
+ hero.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'||down)move(e)});
  hero.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary||e.target.closest('a,button')||!ready||motion.matches)return;
   move(e);down=performance.now();released=-Infinity;request();
@@ -185,10 +222,10 @@ for(const button of document.querySelectorAll('[data-copy]')){
  addEventListener('pointerup',e=>{release();if(e.pointerType==='touch')leave()});
  addEventListener('pointercancel',leave);addEventListener('blur',leave);
  function reset(){
-  cancelAnimationFrame(frame);frame=down=power=pull=speed=0;inside=false;released=-Infinity;
+  strokes.fill(0);cancelAnimationFrame(frame);frame=down=power=pull=speed=0;inside=false;released=-Infinity;
   canvas.hidden=true;title.style.opacity='';
  }
- motion.addEventListener('change',reset);
+ motion.addEventListener('change',()=>{reset();request()});
  canvas.addEventListener('webglcontextlost',()=>{ready=false;reset()});
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible)reset();else request()}).observe(hero);
  canvas.hidden=true;

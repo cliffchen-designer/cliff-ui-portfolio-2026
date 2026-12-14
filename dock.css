@@ -1,0 +1,43 @@
+body .dock{width:auto;margin:0;padding:0;height:auto;background:none;border:0;backdrop-filter:none;transform:none;font-family:StudioMiSans,"PingFang SC",sans-serif;font-weight:400;color:#eee}
+.dock,.dock *{box-sizing:border-box}
+.dock .reading-progress{display:none}
+.dock a{font:inherit;letter-spacing:0}
+.dock .brand img{height:auto;display:block}
+body:has(>.dock.site-header){padding-top:clamp(80px,10vw,112px)}
+body[data-view=matrix] .pw-stage{padding-top:clamp(74px,9vw,106px)}
+.dock{position:fixed;z-index:100;top:32px;left:3vw;right:3vw;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;pointer-events:none;font-size:20px;line-height:1.25}
+.dock a{pointer-events:auto;text-decoration:none;color:inherit;display:flex;align-items:center;white-space:nowrap;transition:background-color .22s,color .22s,box-shadow .22s}
+.dock .brand{justify-self:start;gap:10px;font-weight:500;letter-spacing:.025em;text-shadow:0 1px 4px #000,0 0 12px #0009}
+.dock .brand img{width:32px;border-radius:50%}
+.dock nav,.dock .contact{border-radius:99px;border:1px solid #ffffff36;box-shadow:inset 0 1px 1px #ffffff21,0 7px 24px #0003;background:#131313db;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.dock nav{display:flex;padding:4px;gap:2px;pointer-events:auto}
+.dock nav a{padding:9px 21px;color:#c7c7c7;border-radius:99px}
+.dock nav a[aria-current],.dock nav a:hover{background:#ffffff24;color:white;box-shadow:inset 0 1px 1px #ffffff26,0 2px 7px #0004}
+.dock nav:has(a:hover) a[aria-current]:not(:hover){background:transparent;box-shadow:none;color:#ccc}
+.dock .contact{justify-self:end;padding:12px 20px;color:#151515;background:#f5f4f1;gap:6px;box-shadow:inset 0 0 0 1px #0002,0 6px 22px #0003}
+.dock .contact:hover{background:#ff590e}
+.dock a:focus-visible{outline:2px solid #ff590e;outline-offset:3px}
+.dock.reading .brand{background:#141414e6;border-radius:99px;padding:6px 14px 6px 6px}
+@media(max-width:920px),(max-height:720px){
+ .dock{font-size:16px;top:18px}
+ .dock nav a{padding:7px 13px}
+ .dock .contact{padding:10px 14px}
+}
+@media(max-width:760px){
+ .dock .brand span{display:none}
+ .dock.reading .brand{padding:2px}
+ .dock{font-size:14px;top:max(14px,env(safe-area-inset-top))}
+ .dock nav a{padding:7px 10px}
+ .dock .contact{padding:9px 10px}
+}
+@media(max-width:520px){
+ .dock{left:2vw;right:2vw;font-size:clamp(11px,3.2vw,14px)}
+ .dock nav{padding:3px;gap:0}
+ .dock nav a{padding:8px 1.55vw}
+ .dock .contact{padding:9px 1.6vw;gap:2px}
+ .dock .brand img{width:28px}
+}
+
+.dock .contact{display:flex;align-items:center;justify-content:center;width:auto;height:auto;margin:0;min-height:0;line-height:1.25}
+.dock.site-header.is-scrolled{background:none;backdrop-filter:none}
+.hp-hero-type{user-select:none;-webkit-user-select:none}
