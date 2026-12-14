@@ -11,7 +11,8 @@
 #more-jingling .hp-feature-image{background:radial-gradient(ellipse 75% 82% at 54% 106%,#508e99,#102d35 54%,#000 90%)}
 #more-jingling .hp-feature-image img{width:82%;height:auto;max-height:76%;box-shadow:2px 6px 20px 6px #000f}
 #more-jingling .hp-feature-image img{border-radius:3.66% / 6.5%}
-.hp-slide:not(#more-jingling) .hp-feature-image img{width:auto;height:auto;max-width:100%;max-height:100%}
+.hp-slide:not(#more-jingling,#more-hydrology-stations) .hp-feature-image img{width:100%;height:auto;aspect-ratio:16/9;max-height:none;object-fit:cover;object-position:center bottom}
+#more-hydrology-stations .hp-feature-image img{height:100%;width:auto;max-height:100%}
 .hp-enter{border:0}
 @media(min-width:1101px){
 .hp-more h2{margin-bottom:calc(93 * var(--u))}
