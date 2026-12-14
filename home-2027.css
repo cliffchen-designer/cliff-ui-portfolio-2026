@@ -19,3 +19,23 @@
 .hp-carousel-controls,.hp-enter{bottom:calc(80 * var(--u))}
 .hp-carousel-dots{bottom:calc(33 * var(--u));gap:calc(10 * var(--u))}
 }
+.hp-carousel-controls button{display:grid;place-items:center;padding:0}
+.hp-carousel-controls button::before,.hp-enter span::before,.hp-enter span::after{content:"";display:block;background:var(--orange);clip-path:polygon(0 0,100% 50%,0 100%)}
+.hp-carousel-controls button::before{width:27%;aspect-ratio:2/3}
+.hp-carousel-controls [data-direction="-1"]::before{transform:scaleX(-1)}
+.hp-carousel:has([data-slide="0"][aria-pressed=true]) [data-direction="-1"]:not(:hover)::before,
+.hp-carousel:has([data-slide]:last-child[aria-pressed=true]) [data-direction="1"]:not(:hover)::before{opacity:.3}
+.hp-enter span{display:flex;margin-left:.55em}
+.hp-enter span::before,.hp-enter span::after{width:.25em;height:.42em}
+.hp-enter span::after{margin-left:-.06em}
+.hp-carousel-dots button{background-image:linear-gradient(#ffffff4d,#ffffff4d)}
+@media(min-width:1101px){
+.hp-carousel-controls,.hp-enter{bottom:calc(80 * var(--u))}
+.hp-enter{right:calc(4 * var(--u))}
+.hp-carousel-dots{bottom:calc(38 * var(--u) - 13px)}
+.hp-carousel-dots button{min-width:0;background-size:100% calc(4 * var(--u))}
+}
+@media(hover:hover){
+:is(.hp-construction-images,.hp-platform,.hp-feature-image,.hp-more-card-image,.hp-caoe-showcase) img,.hp-basin,.hp-badge,.hp-arrow,.hp-operations-cover::before{transition:scale .4s cubic-bezier(.22,.61,.36,1)}
+:is(.hp-construction-images a,.hp-platform-image,.hp-feature-image,.hp-more-card-image,.hp-caoe-showcase) img:hover,.hp-basin:hover,.hp-badge:hover,.hp-arrow:hover,.hp-operations-cover:hover::before{scale:1.055}
+}
