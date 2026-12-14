@@ -17,3 +17,4 @@ body[data-view] .mobile-case .pw-artwork img{width:100%;height:100%;object-fit:c
 .pw-card[href="caoe-flood-control.html"] .pw-artwork{--light:#0a557a}
 .pw-card[href="pingyang-floodway.html"] .pw-artwork{--light:#23737d}
 [data-view=wall] .pw-stage::after{opacity:.62}
+[data-view=matrix] .pw-card:is([href="operations.html"],[href="water-ai.html"],[href="ring-dike-tender.html"]) .pw-artwork img{padding:0;width:78%;height:78%}
