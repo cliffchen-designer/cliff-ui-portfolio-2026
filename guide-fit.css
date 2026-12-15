@@ -1,0 +1,15 @@
+.screen #original{object-fit:cover;object-position:center}
+.ops-cover + #original{opacity:0}
+.ops-cover{overflow:hidden;--c:var(--compact,1)}
+.ops-cover img{position:absolute;left:0;top:50%;width:100%;height:auto;translate:0 -50%}
+.fit-flood .sky{top:auto;bottom:0;translate:none}
+.fit-flood .part-0{top:0;bottom:auto;height:100%;clip-path:inset(0 0 42% 0)}
+.fit-flood .part-1{mask-image:linear-gradient(transparent,#000 36%)}
+.fit-flood :is(.label,.county){transform-origin:9% center;transform:translateY(calc(-5% * var(--c))) scale(calc(1 + .05 * var(--c)))}
+.fit-flood .map{transform-origin:91% center;transform:scale(calc(1 + .09 * var(--c)))}
+.fit-construction .base{height:100%}
+.fit-construction .panel{transform-origin:90% center;transform:translateY(calc(3% * var(--c))) scale(calc(1 + .095 * var(--c)))}
+.fit-construction :is(.heading,.part-4){transform-origin:6% center;transform:translateY(calc(-6% * var(--c))) scale(calc(1 + .10 * var(--c)))}
+.fit-construction .part-3{clip-path:inset(0 0 85% 0);transform:translate(calc(3% * var(--c)),calc(-8% * var(--c)))}
+.fit-construction .part-4{clip-path:inset(15% 0 35% 0)}
+.fit-construction .part-5{clip-path:inset(65% 0 0 0);transform:translateY(calc(8% * var(--c)))}

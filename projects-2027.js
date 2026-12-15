@@ -16,6 +16,8 @@ let selected='全部';
 function arrange(){
  const shown=cards.filter(card=>selected==='全部'||card.dataset.kinds.split(' ').includes(selected));
  const rows={
+  15:[[6,6],[4,4,4],[6,6],[4,4,4],[5,7],[4,4,4]],
+  6:[[4,4,4],[4,4,4]],
   10:[[6,6],[4,4,4],[5,7],[4,4,4]],
   9:[[7,5],[4,4,4],[5,7],[6,6]],
   5:[[7,5],[4,4,4]],
@@ -82,7 +84,7 @@ filters.forEach(btn=>btn.addEventListener('click',()=>{
  transitions.forEach(a=>a.cancel());transitions=[];
  arrange();
  const shown=cards.filter(c=>!c.hidden);
- status.textContent=selected+' · '+shown.length+' 个项目';
+ status.textContent=selected+' · '+shown.length+' 个案例';
  updateScrollReveal();
 }));
 let current=null;

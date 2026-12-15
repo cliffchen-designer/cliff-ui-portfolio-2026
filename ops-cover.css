@@ -1,0 +1,7 @@
+.ops-cover{--amount:var(--compact,1);background:#edeef2;overflow:hidden}
+.ops-cover img{position:absolute;left:0;top:50%;width:100%;height:auto;translate:0 -50%}
+.ops-cover .ops-paper{height:100%;object-fit:cover}
+.ops-cover .ops-type{top:calc(50% - 12.5% * var(--amount))}
+.ops-phone{transform-origin:left center;transform:translate(calc(-1.4% * var(--amount)),calc(5% * var(--amount))) scale(calc(1 + .115 * var(--amount)))}
+.ops-title{transform-origin:right center;transform:translateY(calc(3% * var(--amount))) scale(calc(1 + .04 * var(--amount)))}
+.ops-cover + #original{opacity:0}
