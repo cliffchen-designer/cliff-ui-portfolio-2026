@@ -17,7 +17,7 @@ body[data-view=matrix] .pw-stage{padding-top:clamp(74px,9vw,106px)}
 .dock .contact{justify-self:end;padding:12px 20px;color:#151515;background:#f5f4f1;gap:6px;box-shadow:inset 0 0 0 1px #0002,0 6px 22px #0003}
 .dock .contact:hover{background:#ff590e}
 .dock a:focus-visible{outline:2px solid #ff590e;outline-offset:3px}
-.dock.reading .brand{background:#141414e6;border-radius:99px;padding:6px 14px 6px 6px}
+.dock .brand{background:#141414e6;border-radius:99px;padding:6px 14px 6px 6px}
 @media(max-width:920px),(max-height:720px){
  .dock{font-size:16px;top:18px}
  .dock nav a{padding:7px 13px}
@@ -25,7 +25,7 @@ body[data-view=matrix] .pw-stage{padding-top:clamp(74px,9vw,106px)}
 }
 @media(max-width:760px){
  .dock .brand span{display:none}
- .dock.reading .brand{padding:2px}
+ .dock .brand{padding:2px}
  .dock{font-size:14px;top:max(14px,env(safe-area-inset-top))}
  .dock nav a{padding:7px 10px}
  .dock .contact{padding:9px 10px}
