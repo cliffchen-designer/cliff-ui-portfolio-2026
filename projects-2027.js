@@ -12,12 +12,14 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const wall=createProjectWall(stage,cards,reduce);
 const revealOrder=new WeakMap();
 const filters=[...document.querySelectorAll('[data-filter]')];
-const reading=gallery.querySelector('.reading');
+const readings=[...gallery.querySelectorAll('.reading')];
 let selected='全部';
 function arrange(){
- reading.hidden=selected!=='全部'&&selected!=='文章';
+ for(const reading of readings)reading.hidden=selected!=='全部'&&selected!=='文章';
  const shown=cards.filter(card=>selected==='全部'||card.dataset.kinds.split(' ').includes(selected));
  const rows={
+  17:[[6,6],[6,6],[4,4,4],[6,6],[4,4,4],[5,7],[4,4,4]],
+  8:[[6,6],[4,4,4],[4,4,4]],
   15:[[6,6],[4,4,4],[6,6],[4,4,4],[5,7],[4,4,4]],
   6:[[4,4,4],[4,4,4]],
   10:[[6,6],[4,4,4],[5,7],[4,4,4]],
@@ -86,7 +88,7 @@ filters.forEach(btn=>btn.addEventListener('click',()=>{
  transitions.forEach(a=>a.cancel());transitions=[];
  arrange();
  const shown=cards.filter(c=>!c.hidden);
- status.textContent=selected+' · '+(shown.length?shown.length+' 个案例':'')+(reading.hidden?'':' 1 篇文章');
+ status.textContent=selected+' · '+(shown.length?shown.length+' 个案例':'')+(readings[0].hidden?'':' '+readings.length+' 篇文章');
  updateScrollReveal();
 }));
 let current=null;
