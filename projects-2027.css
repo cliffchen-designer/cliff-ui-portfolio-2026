@@ -132,3 +132,6 @@ body[data-view=matrix]::before {
 @media(max-width:600px){.filters button{font-size:13px;padding:0 1.7vw;gap:2px}}
 .filters button{transition:border-color .2s}
 body[data-view=matrix] .article-card .pw-artwork img[src$="figma-make.png"]{position:absolute;width:216%;height:auto;max-width:none;right:0;top:-38%;transform-origin:78% 50%}
+body[data-view=wall] .article-card[href="figma-make.html"] .pw-artwork{overflow:hidden;background:#20292e}
+body[data-view=wall] .article-card[href="figma-make.html"] .pw-artwork:before{display:none}
+body[data-view=wall] .article-card.guide-card .pw-artwork img[src$="figma-make.png"]{position:absolute;width:235%;right:-4%;top:-14%;mask-image:linear-gradient(transparent 5%,black 22% 70%,transparent 85%)}

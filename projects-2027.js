@@ -1,6 +1,6 @@
 // Dynamic import keeps the controller compatible with cached classic-script pages.
 (async()=>{
-const {createProjectWall}=await import('./projects-wall.js?v=mobile4');
+const {createProjectWall}=await import('./projects-wall.js?v=shared1');
 const stage=document.querySelector('.pw-stage');
 const gallery=stage.querySelector('.pw-gallery');
 const header=document.querySelector('.studio');
@@ -9,7 +9,7 @@ const cards=[...gallery.querySelectorAll('.pw-card')];
 const buttons=[...document.querySelectorAll('.pw-view-toggle button')];
 const status=document.querySelector('.pw-status');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const wall=createProjectWall(stage,cards.filter(card=>card.dataset.kinds!=='文章'),reduce);
+const wall=createProjectWall(stage,cards,reduce);
 const revealOrder=new WeakMap();
 const filters=[...document.querySelectorAll('[data-filter]')];
 
